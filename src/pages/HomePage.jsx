@@ -166,7 +166,6 @@ export function HomePage() {
       <section className="bg-stone-900 py-16">
         <div className="mx-auto max-w-6xl px-4">
           <SectionTitle
-            kicker="Before & After"
             title="Featured transformations"
             subtitle="Real projects across Northeast Ohio. Tap-to-call for an estimate."
           />
