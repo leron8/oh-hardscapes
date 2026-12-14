@@ -10,6 +10,11 @@ service firebase.storage {
     match /{allPaths=**} {
       allow read, write: if isAdmin();
     }
+    // Project photos are shown in the public gallery.
+    match /projects/{allPaths=**} {
+      allow read;
+      allow write: if isAdmin();
+    }
     match /flamelink/{allPaths=**} {
       allow read;
       allow write: if isAdmin();
