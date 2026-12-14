@@ -30,6 +30,7 @@ function TestimonialForm() {
     try {
       await addDoc(collection(db, 'testimonials'), {
         ...formData,
+        rating: Number(formData.rating),
         approved: false,
         timestamp: serverTimestamp(),
       })
