@@ -1,10 +1,69 @@
+rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-  	match /user-messages/{document=**} {
-    	allow write;
+
+    // Signed-in users manage the site from the Admin page.
+    function isAdmin() {
+      return request.auth != null;
     }
+
+    function isText(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    function isOptionalText(data, field, maxLength) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLength);
+    }
+
+    // Gallery / featured projects: public to read, only admins edit.
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Reviews: anyone can submit one (unapproved); the public only sees
+    // approved ones; admins approve, edit and delete.
+    match /testimonials/{testimonialId} {
+      allow read: if resource.data.approved == true || isAdmin();
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly(['name', 'review', 'rating', 'approved', 'timestamp'])
+        && isText(request.resource.data.name, 100)
+        && isText(request.resource.data.review, 2000)
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.approved == false
+        && request.resource.data.timestamp == request.time
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // Contact form messages: anyone can send one, only admins read them.
+    match /contacts/{contactId} {
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'projectType', 'message', 'timestamp', 'status'])
+        && isText(request.resource.data.name, 100)
+        && isText(request.resource.data.email, 254)
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && isText(request.resource.data.message, 5000)
+        && isOptionalText(request.resource.data, 'phone', 40)
+        && isOptionalText(request.resource.data, 'projectType', 40)
+        && request.resource.data.status == 'new'
+        && request.resource.data.timestamp == request.time
+      );
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Legacy collection (not used by the current site): create-only for the public.
+    match /user-messages/{messageId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Everything else: admins only.
     match /{document=**} {
-      allow read, write: if request.auth.uid != null;
+      allow read, write: if isAdmin();
     }
   }
 }

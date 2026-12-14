@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { useAuth } from '../lib/AuthContext.jsx'
+import { useAuth } from '../lib/useAuth.js'
 import { db, storage } from '../lib/firebase.js'
 import { collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from 'firebase/firestore'
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage'
@@ -111,7 +111,7 @@ export function AdminPage() {
     }
   }
 
-  const handleImageUpload = async (file, path) => {
+  const handleImageUpload = async (file) => {
     const storageRef = ref(storage, `projects/${Date.now()}_${file.name}`)
     await uploadBytes(storageRef, file)
     return await getDownloadURL(storageRef)
@@ -127,12 +127,12 @@ export function AdminPage() {
     setUploading(true)
     try {
       // Upload before image
-      const beforeImageUrl = await handleImageUpload(beforeImage, 'before')
+      const beforeImageUrl = await handleImageUpload(beforeImage)
 
       // Upload after image if provided
       let afterImageUrl = null
       if (afterImage) {
-        afterImageUrl = await handleImageUpload(afterImage, 'after')
+        afterImageUrl = await handleImageUpload(afterImage)
       }
 
       // Save to Firestore
