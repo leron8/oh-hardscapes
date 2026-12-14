@@ -1,12 +1,18 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    // Only the site owner's account manages the site from the Admin page.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'leo342135@gmail.com';
+    }
+
     match /{allPaths=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isAdmin();
     }
     match /flamelink/{allPaths=**} {
       allow read;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
   }
 }
