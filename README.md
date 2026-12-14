@@ -46,6 +46,39 @@ Images are stored in Firebase Storage with paths like:
 - `projects/{projectId}/before.jpg`
 - `projects/{projectId}/after.jpg`
 
+## Email notifications
+
+New contact messages (`contacts`) and reviews (`testimonials`) are emailed to the
+site owner by two Cloud Functions in `functions/index.js`
+(`emailOnNewContact`, `emailOnNewTestimonial`). They run when a new document is
+created in Firestore and send the email over SMTP with nodemailer. Contact emails
+use the customer's address as Reply-To, so you can answer directly.
+
+> Cloud Functions require the Firebase **Blaze** (pay-as-you-go) plan. The free
+> monthly quota covers a small business site comfortably.
+
+### Setup
+
+1. Install the functions dependencies:
+   ```bash
+   cd functions && npm install
+   ```
+2. Create `functions/.env` from `functions/.env.example` and set
+   `NOTIFY_EMAIL` (who receives the emails) and the SMTP account
+   (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`).
+   With Gmail, enable 2-Step Verification and create an
+   [App Password](https://myaccount.google.com/apppasswords).
+3. Store the SMTP password as a secret (it is never committed):
+   ```bash
+   firebase functions:secrets:set SMTP_PASS
+   ```
+4. Deploy:
+   ```bash
+   firebase deploy --only functions
+   ```
+
+Logs: `firebase functions:log`.
+
 ## Development
 
 ```bash
